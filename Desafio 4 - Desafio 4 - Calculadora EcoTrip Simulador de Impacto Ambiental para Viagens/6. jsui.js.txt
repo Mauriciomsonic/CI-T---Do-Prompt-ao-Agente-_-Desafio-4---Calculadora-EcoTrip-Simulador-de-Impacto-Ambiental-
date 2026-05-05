@@ -1,0 +1,213 @@
+/**
+ * UI - Manipulacao de Interface e DOM
+ * UI object for rendering and DOM manipulation
+ */
+
+var UI = {
+    
+    /**
+     * Format a number with specified decimal places
+     * @param {number} number - Number to format
+     * @param {number} decimals - Number of decimal places
+     * @returns {string} Formatted number string
+     */
+    formatNumber: function(number, decimals) {
+        decimals = decimals !== undefined ? decimals : 2;
+        return number.toLocaleString('pt-BR', {
+            minimumFractionDigits: decimals,
+            maximumFractionDigits: decimals
+        });
+    },
+    
+    /**
+     * Format a value as Brazilian Real currency
+     * @param {number} value - Value to format
+     * @returns {string} Formatted currency string
+     */
+    formatCurrency: function(value) {
+        return value.toLocaleString('pt-BR', {
+            style: 'currency',
+            currency: 'BRL'
+        });
+    },
+    
+    /**
+     * Show an element by removing the 'hidden' class
+     * @param {string} elementId - ID of the element to show
+     */
+    showElement: function(elementId) {
+        var element = document.getElementById(elementId);
+        if (element) {
+            element.classList.remove('hidden');
+        }
+    },
+    
+    /**
+     * Hide an element by adding the 'hidden' class
+     * @param {string} elementId - ID of the element to hide
+     */
+    hideElement: function(elementId) {
+        var element = document.getElementById(elementId);
+        if (element) {
+            element.classList.add('hidden');
+        }
+    },
+    
+    /**
+     * Smooth scroll to an element
+     * @param {string} elementId - ID of the element to scroll to
+     */
+    scrollToElement: function(elementId) {
+        var element = document.getElementById(elementId);
+        if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    },
+    
+    /**
+     * Render the complete results section
+     * @param {Object} result - Formatted calculation result
+     */
+    renderResults: function(result) {
+        var container = document.getElementById('results-content');
+        var self = this;
+        
+        if (!result.success) {
+            container.innerHTML = 
+                '<div class="result-card error">' +
+                    '<p class="error-message">[X] ' + result.error + '</p>' +
+                '</div>';
+            this.showElement('results');
+            return;
+        }
+        
+        var html = 
+            '<div class="result-card main-result">' +
+                '<div class="result-header">' +
+                    '<span class="result-icon">' + result.emission.transport.icon + '</span>' +
+                    '<h3>Emissao de CO2</h3>' +
+                '</div>' +
+                '<div class="result-body">' +
+                    '<span class="result-value">' + this.formatNumber(result.emission.total) + '</span>' +
+                    '<span class="result-unit">kg CO2</span>' +
+                '</div>' +
+                '<div class="result-footer">' +
+                    '<span class="eco-badge ' + result.ecoRating.color + '">' +
+                        result.ecoRating.label +
+                    '</span>' +
+                '</div>' +
+            '</div>' +
+            
+            '<div class="result-card route-info">' +
+                '<h4>Informacoes da Viagem</h4>' +
+                '<ul class="info-list">' +
+                    (result.route.origin ? '<li><strong>Origem:</strong> ' + result.route.origin + '</li>' : '') +
+                    (result.route.destination ? '<li><strong>Destino:</strong> ' + result.route.destination + '</li>' : '') +
+                    '<li><strong>Distancia:</strong> ' + this.formatNumber(result.route.distance, 0) + ' km</li>' +
+                    '<li><strong>Transporte:</strong> ' + result.emission.transport.label + '</li>' +
+                '</ul>' +
+            '</div>';
+        
+        if (result.savings.savedKg > 0) {
+            html += 
+                '<div class="result-card savings-card">' +
+                    '<h4>Economia vs. Carro</h4>' +
+                    '<p class="savings-value">' +
+                        '-' + this.formatNumber(result.savings.savedKg) + ' kg CO2 ' +
+                        '<span class="savings-percentage">(' + this.formatNumber(result.savings.savedPercentage, 0) + '% menos)</span>' +
+                    '</p>' +
+                '</div>';
+        }
+        
+        html += 
+            '<div class="result-card comparison-card">' +
+                '<h4>Comparacao de Emissoes</h4>' +
+                this.renderComparisonGrid(result.comparison) +
+            '</div>';
+        
+        if (result.carbonCredit.emissionTons > 0) {
+            html += 
+                '<div class="result-card carbon-credit-card">' +
+                    '<h4>Para Compensar</h4>' +
+                    '<div class="credit-info">' +
+                        '<p><strong>' + result.carbonCredit.treesNeeded + '</strong> arvores/ano</p>' +
+                        '<p>ou <strong>' + this.formatCurrency(result.carbonCredit.creditCost) + '</strong> em creditos de carbono</p>' +
+                    '</div>' +
+                '</div>';
+        }
+        
+        container.innerHTML = html;
+        this.showElement('results');
+        this.scrollToElement('results');
+    },
+    
+    /**
+     * Render comparison grid for all transport types
+     * @param {Array} comparison - Array of comparison data
+     * @returns {string} HTML string for comparison grid
+     */
+    renderComparisonGrid: function(comparison) {
+        var self = this;
+        var maxEmission = Math.max.apply(null, comparison.map(function(c) { return c.emission; }));
+        
+        var html = '<div class="comparison-grid">';
+        
+        comparison.forEach(function(item) {
+            var percentage = maxEmission > 0 ? (item.emission / maxEmission) * 100 : 0;
+            var barColor;
+            
+            if (item.emission === 0) {
+                barColor = 'var(--success)';
+            } else if (item.emission < maxEmission * 0.5) {
+                barColor = 'var(--warning)';
+            } else {
+                barColor = 'var(--danger)';
+            }
+            
+            html += 
+                '<div class="comparison-item">' +
+                    '<div>' +
+                        '<span class="comparison-icon">' + item.info.icon + '</span>' +
+                        '<span class="comparison-label">' + item.info.label + '</span>' +
+                    '</div>' +
+                    '<div class="comparison-bar">' +
+                        '<div class="bar-fill" style="width: ' + percentage + '%; background: ' + barColor + '"></div>' +
+                    '</div>' +
+                    '<span class="comparison-value">' + self.formatNumber(item.emission) + ' kg</span>' +
+                '</div>';
+        });
+        
+        html += '</div>';
+        return html;
+    },
+    
+    /**
+     * Display loading state on button
+     * @param {boolean} isLoading - Whether to show loading state
+     */
+    showLoading: function(isLoading) {
+        var button = document.getElementById('btn-calculate');
+        
+        if (isLoading) {
+            button.disabled = true;
+            button.innerHTML = '<span class="spinner"></span> Calculando...';
+        } else {
+            button.disabled = false;
+            button.innerHTML = 'Calcular Emissao';
+        }
+    },
+    
+    /**
+     * Update distance helper text
+     * @param {string} message - Message to display
+     * @param {string} type - Type of message
+     */
+    updateDistanceHelper: function(message, type) {
+        type = type || 'info';
+        var helper = document.getElementById('distance-helper');
+        if (helper) {
+            helper.textContent = message;
+            helper.className = 'helper-text ' + type;
+        }
+    }
+};

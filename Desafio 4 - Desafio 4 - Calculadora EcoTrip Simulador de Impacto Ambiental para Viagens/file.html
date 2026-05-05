@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Emissao de CO2</title>
+    
+    <style>
+        /* ============================================================
+           CSS CUSTOM PROPERTIES
+           ============================================================ */
+        :root {
+            --primary: #10B981;
+            --primary-dark: #059669;
+            --secondary: #6366F1;
+            --accent: #8B5CF6;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --info: #3B82F6;
+            --success: #10B981;
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --text-light: #9CA3AF;
+            --bg-primary: #0F172A;
+            --bg-secondary: #1E293B;
+            --bg-card: #334155;
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+            --radius-sm: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 1rem;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.2);
+            --transition-fast: 150ms ease;
+            --transition-normal: 300ms ease;
+        }
+
+        /* ============================================================
+           RESET E BASE STYLES
+           ============================================================ */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            font-size: 16px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: #FFFFFF;
+            min-height: 100vh;
+            line-height: 1.6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: var(--spacing-lg);
+        }
+
+        /* ============================================================
+           CONTAINER PRINCIPAL
+           ============================================================ */
+        .calculator-container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        /* ============================================================
+           HEADER STYLES
+           ============================================================ */
+        .calculator-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: var(--spacing-xl);
+            text-align: center;
+        }
+
+        .calculator-header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: var(--spacing-sm);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        /* ============================================================
+           FORM STYLES
+           ============================================================ */
+        .calculator-form {
+            padding: var(--spacing-xl);
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .form-group label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #E2E8F0;
+        }
+
+        .form-group input[type="text"],
+        .form-group input[type="number"] {
+            width: 100%;
+            padding: var(--spacing-md);
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: var(--radius-md);
+            color: #FFFFFF;
+            font-size: 1rem;
+            transition: var(--transition-normal);
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-light);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+
+        .form-group input[readonly] {
+            background: rgba(51, 65, 85, 0.5);
+            cursor: not-allowed;
+        }
+
+        .helper-text {
+            font-size: 0.75rem;
+            color: var(--text-light);
+            font-style: italic;
+        }
+
+        .helper-text.success {
+            color: var(--success);
+        }
+
+        .helper-text.warning {
+            color: var(--warning);
+        }
+
+        /* ============================================================
+           CHECKBOX STYLES
+           ============================================================ */
+        .checkbox-group {
+            flex-direction: row;
+            align-items: center;
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            cursor: pointer;
+            font-size: 0.875rem;
+            color: #E2E8F0;
+        }
+
+        .checkbox-label input[type="checkbox"] {
+            display: none;
+        }
+
+        .checkmark {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--text-light);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-fast);
+        }
+
+        .checkbox-label input:checked + .checkmark {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .checkbox-label input:checked + .checkmark::after {
+            content: 'V';
+            color: white;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        /* ============================================================
+           TRANSPORT GRID
+           ============================================================ */
+        .transport-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--spacing-md);
+        }
+
+        .transport-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-md);
+            background: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition-normal);
+            min-height: 80px;
+        }
+
+        .transport-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .transport-card.selected {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+
+        .transport-icon {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: var(--spacing-xs);
+            text-align: center;
+        }
+
+        .transport-label {
+            font-size: 0.65rem;
+            color: var(--text-light);
+            text-align: center;
+        }
+
+        /* ============================================================
+           BUTTON STYLES
+           ============================================================ */
+        .btn-calculate {
+            width: 100%;
+            padding: var(--spacing-md) var(--spacing-xl);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition-normal);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(0);
+        }
+
+        .btn-calculate:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ============================================================
+           RESULTS SECTION
+           ============================================================ */
+        .results-section {
+            padding: 0 var(--spacing-xl) var(--spacing-xl);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .result-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            padding: var(--spacing-lg);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .result-card.main-result {
+            text-align: center;
+            border: 2px solid var(--primary);
+        }
+
+        .result-card.error {
+            border: 2px solid var(--danger);
+            text-align: center;
+        }
+
+        .result-card h4 {
+            font-size: 0.9rem;
+            color: #E2E8F0;
+            margin-bottom: var(--spacing-md);
+            padding-bottom: var(--spacing-sm);
+            border-bottom: 1px solid var(--bg-primary);
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .result-header h3 {
+            font-size: 1rem;
+            color: var(--text-light);
+        }
+
+        .result-icon {
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .result-body {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .result-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .result-unit {
+            font-size: 1rem;
+            color: var(--text-light);
+            margin-left: var(--spacing-xs);
+        }
+
+        .result-footer {
+            display: flex;
+            justify-content: center;
+        }
+
+        .info-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-list li {
+            padding: var(--spacing-xs) 0;
+            border-bottom: 1px solid var(--bg-primary);
+            font-size: 0.875rem;
+        }
+
+        .info-list li:last-child {
+            border-bottom: none;
+        }
+
+        .savings-card {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+        }
+
+        .savings-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--success);
+        }
+
+        .savings-percentage {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        .credit-info p {
+            margin: var(--spacing-xs) 0;
+            font-size: 0.875rem;
+        }
+
+        .credit-info strong {
+            color: var(--primary);
+        }
+
+        /* ============================================================
+           ECO BADGE
+           ============================================================ */
+        .eco-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .eco-badge.green {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .eco-badge.yellow {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .eco-badge.red {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        /* ============================================================
+           COMPARISON GRID
+           ============================================================ */
+        .comparison-grid {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-sm);
+        }
+
+        .comparison-item {
+            display: grid;
+            grid-template-columns: 90px 1fr 70px;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm);
+            background: var(--bg-primary);
+            border-radius: var(--radius-sm);
+        }
+
+        .comparison-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .comparison-icon {
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .comparison-label {
+            font-size: 0.65rem;
+            color: var(--text-light);
+        }
+
+        .comparison-bar {
+            height: 8px;
+            background: var(--bg-card);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .comparison-value {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        /* ============================================================
+           FOOTER STYLES
+           ============================================================ */
+        .calculator-footer {
+            padding: var(--spacing-lg);
+            text-align: center;
+            border-top: 1px solid var(--bg-card);
+        }
+
+        .calculator-footer p {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        /* ============================================================
+           LOADING SPINNER
+           ============================================================ */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s linear infinite;
+            margin-right: var(--spacing-sm);
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ============================================================
+           RESPONSIVE DESIGN
+           ============================================================ */
+        @media (max-width: 768px) {
+            body {
+                padding: var(--spacing-md);
+            }
+            
+            .calculator-header h1 {
+                font-size: 1.25rem;
+            }
+            
+            .transport-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .calculator-form {
+                padding: var(--spacing-lg);
+            }
+            
+            .result-value {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="calculator-container">
+        
+        <header class="calculator-header">
+            <h1>Calculadora de Emissao de CO2</h1>
+            <p class="subtitle">
+                Calcule as emissoes de CO2 das suas viagens e contribua para um planeta mais sustentavel
+            </p>
+        </header>
+
+        <form id="calculator-form" class="calculator-form">
+            
+            <div class="form-group">
+                <label for="origin">Origem</label>
+                <input 
+                    type="text" 
+                    id="origin" 
+                    name="origin"
+                    placeholder="Digite a cidade de origem"
+                    list="cities-list"
+                    autocomplete="off"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="destination">Destino</label>
+                <input 
+                    type="text" 
+                    id="destination" 
+                    name="destination"
+                    placeholder="Digite a cidade de destino"
+                    list="cities-list"
+                    autocomplete="off"
+                    required
+                >
+            </div>
+
+            <datalist id="cities-list"></datalist>
+
+            <div class="form-group">
+                <label for="distance">Distancia (km)</label>
+                <input 
+                    type="number" 
+                    id="distance" 
+                    name="distance"
+                    placeholder="0"
+                    min="0"
+                    step="1"
+                    required
+                >
+                <span class="helper-text" id="distance-helper">
+                    A distancia sera preenchida automaticamente
+                </span>
+            </div>
+
+            <div class="form-group checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="manual-distance" name="manual-distance">
+                    <span class="checkmark"></span>
+                    Inserir distancia manualmente
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label>Meio de Transporte</label>
+                <div class="transport-grid" id="transport-grid">
+                    
+                    <div class="transport-card" data-transport="bicycle">
+                        <span class="transport-icon">Bicicleta</span>
+                        <span class="transport-label">0 kg/km</span>
+                    </div>
+                    
+                    <div class="transport-card" data-transport="car">
+                        <span class="transport-icon">Carro</span>
+                        <span class="transport-label">0.21 kg/km</span>
+                    </div>
+                    
+                    <div class="transport-card" data-transport="bus">
+                        <span class="transport-icon">Onibus</span>
+                        <span class="transport-label">0.089 kg/km</span>
+                    </div>
+                    
+                    <div class="transport-card" data-transport="truck">
+                        <span class="transport-icon">Caminhao</span>
+                        <span class="transport-label">0.249 kg/km</span>
+                    </div>
+                    
+                </div>
+            </div>
+
+            <input type="hidden" id="selected-transport" name="transport" value="">
+
+            <button type="submit" class="btn-calculate" id="btn-calculate">
+                Calcular Emissao
+            </button>
+            
+        </form>
+
+        <section id="results" class="results-section hidden">
+            <div id="results-content"></div>
+        </section>
+
+        <footer class="calculator-footer">
+            <p>Desenvolvido para a DIO | Projeto GitHub Copilot</p>
+        </footer>
+        
+    </main>
+
+    <script>
+        /* ============================================================
+           ROUTES DATA - Base de Dados de Rotas Brasileiras
+           ============================================================ */
+        var RoutesDB = {
+            routes: [
+                // Major Capital Connections
+                { origin: "Sao Paulo, SP", destination: "Rio de Janeiro, RJ", distanceKm: 430 },
+                { origin: "Sao Paulo, SP", destination: "Brasilia, DF", distanceKm: 1015 },
+                { origin: "Sao Paulo, SP", destination: "Belo Horizonte, MG", distanceKm: 586 },
+                { origin: "Sao Paulo, SP", destination: "Curitiba, PR", distanceKm: 408 },
+                { origin: "Sao Paulo, SP", destination: "Porto Alegre, RS", distanceKm: 1109 },
+                { origin: "Sao Paulo, SP", destination: "Salvador, BA", distanceKm: 1962 },
+                { origin: "Sao Paulo, SP", destination: "Recife, PE", distanceKm: 2660 },
+                { origin: "Sao Paulo, SP", destination: "Fortaleza, CE", distanceKm: 3127 },
+                { origin: "Sao Paulo, SP", destination: "Manaus, AM", distanceKm: 3971 },
+                { origin: "Rio de Janeiro, RJ", destination: "Brasilia, DF", distanceKm: 1148 },
+                { origin: "Rio de Janeiro, RJ", destination: "Belo Horizonte, MG", distanceKm: 434 },
+                { origin: "Rio de Janeiro, RJ", destination: "Salvador, BA", distanceKm: 1649 },
+                { origin: "Rio de Janeiro, RJ", destination: "Vitoria, ES", distanceKm: 521 },
+                { origin: "Brasilia, DF", destination: "Goiania, GO", distanceKm: 209 },
+                { origin: "Brasilia, DF", destination: "Belo Horizonte, MG", distanceKm: 716 },
+                { origin: "Brasilia, DF", destination: "Salvador, BA", distanceKm: 1446 },
+                { origin: "Curitiba, PR", destination: "Florianopolis, SC", distanceKm: 300 },
+                { origin: "Curitiba, PR", destination: "Porto Alegre, RS", distanceKm: 711 },
+                { origin: "Porto Alegre, RS", destination: "Florianopolis, SC", distanceKm: 476 },
+                { origin: "Salvador, BA", destination: "Recife, PE", distanceKm: 839 },
+                { origin: "Recife, PE", destination: "Fortaleza, CE", distanceKm: 800 },
+                { origin: "Fortaleza, CE", destination: "Natal, RN", distanceKm: 537 },
+                { origin: "Belo Horizonte, MG", destination: "Vitoria, ES", distanceKm: 524 },
+                // Regional Routes - Sao Paulo
+                { origin: "Sao Paulo, SP", destination: "Campinas, SP", distanceKm: 99 },
+                { origin: "Sao Paulo, SP", destination: "Santos, SP", distanceKm: 72 },
+                { origin: "Sao Paulo, SP", destination: "Sorocaba, SP", distanceKm: 87 },
+                { origin: "Sao Paulo, SP", destination: "Ribeirao Preto, SP", distanceKm: 313 },
+                { origin: "Sao Paulo, SP", destination: "Sao Jose dos Campos, SP", distanceKm: 84 },
+                { origin: "Campinas, SP", destination: "Ribeirao Preto, SP", distanceKm: 233 },
+                // Regional Routes - Rio de Janeiro
+                { origin: "Rio de Janeiro, RJ", destination: "Niteroi, RJ", distanceKm: 13 },
+                { origin: "Rio de Janeiro, RJ", destination: "Petropolis, RJ", distanceKm: 68 },
+                { origin: "Rio de Janeiro, RJ", destination: "Cabo Frio, RJ", distanceKm: 165 },
+                { origin: "Rio de Janeiro, RJ", destination: "Angra dos Reis, RJ", distanceKm: 166 },
+                // Regional Routes - Minas Gerais
+                { origin: "Belo Horizonte, MG", destination: "Ouro Preto, MG", distanceKm: 98 },
+                { origin: "Belo Horizonte, MG", destination: "Uberlandia, MG", distanceKm: 556 },
+                { origin: "Belo Horizonte, MG", destination: "Juiz de Fora, MG", distanceKm: 272 }
+            ],
+
+            getAllCities: function() {
+                var citiesSet = new Set();
+                this.routes.forEach(function(route) {
+                    citiesSet.add(route.origin);
+                    citiesSet.add(route.destination);
+                });
+                return Array.from(citiesSet).sort();
+            },
+
+            findDistance: function(origin, destination) {
+                var normalizedOrigin = origin.trim().toLowerCase();
+                var normalizedDestination = destination.trim().toLowerCase();
+                
+                var route = this.routes.find(function(r) {
+                    var routeOrigin = r.origin.toLowerCase();
+                    var routeDestination = r.destination.toLowerCase();
+                    return (
+                        (routeOrigin === normalizedOrigin && routeDestination === normalizedDestination) ||
+                        (routeOrigin === normalizedDestination && routeDestination === normalizedOrigin)
+                    );
+                });
+                
+                return route ? route.distanceKm : null;
+            }
+        };
+
+        /* ============================================================
+           CONFIG - Configuracoes e Constantes
+           ============================================================ */
+        var CONFIG = {
+            EMISSION_FACTORS: {
+                bicycle: 0,
+                car: 0.21,
+                bus: 0.089,
+                truck: 0.249
+            },
+            
+            TRANSPORT_MODES: {
+                bicycle: { label: "Bicicleta", icon: "[B]", color: "#10B981" },
+                car: { label: "Carro", icon: "[C]", color: "#F59E0B" },
+                bus: { label: "Onibus", icon: "[O]", color: "#3B82F6" },
+                truck: { label: "Caminhao", icon: "[T]", color: "#EF4444" }
+            },
+            
+            CARBON_CREDIT: {
+                pricePerTon: 150,
+                treesPerTon: 7
+            },
+            
+            getEmissionFactor: function(transport) {
+                return this.EMISSION_FACTORS[transport] || 0;
+            },
+            
+            getTransportInfo: function(transport) {
+                return this.TRANSPORT_MODES[transport] || {
+                    label: "Desconhecido",
+                    icon: "[?]",
+                    color: "#6B7280"
+                };
+            },
+            
+            getEcoRating: function(emission, distance) {
+                var emissionPerKm = distance > 0 ? emission / distance : 0;
+                
+                if (emissionPerKm === 0) {
+                    return { level: 'excellent', label: 'Excelente! Zero emissao', color: 'green' };
+                } else if (emissionPerKm < 0.1) {
+                    return { level: 'good', label: 'Boa escolha!', color: 'green' };
+                } else if (emissionPerKm < 0.2) {
+                    return { level: 'moderate', label: 'Emissao moderada', color: 'yellow' };
+                } else {
+                    return { level: 'high', label: 'Alta emissao', color: 'red' };
+                }
+            }
+        };
+
+        /* ============================================================
+           CALCULATOR - Logica de Calculos
+           ============================================================ */
+        function calculateEmission(distanceKm, transportType) {
+            if (distanceKm <= 0) {
+                return { success: false, error: "Distancia deve ser maior que zero" };
+            }
+            
+            var emissionFactor = CONFIG.getEmissionFactor(transportType);
+            var totalEmission = distanceKm * emissionFactor;
+            var transportInfo = CONFIG.getTransportInfo(transportType);
+            var ecoRating = CONFIG.getEcoRating(totalEmission, distanceKm);
+            
+            return {
+                success: true,
+                distance: distanceKm,
+                transport: transportType,
+                transportInfo: transportInfo,
+                emissionFactor: emissionFactor,
+                totalEmission: totalEmission,
+                ecoRating: ecoRating
+            };
+        }
+
+        function calculateAllTransportEmissions(distanceKm) {
+            var transports = ['bicycle', 'car', 'bus', 'truck'];
+            return transports.map(function(transport) {
+                var result = calculateEmission(distanceKm, transport);
+                return {
+                    transport: transport,
+                    info: CONFIG.getTransportInfo(transport),
+                    emission: result.totalEmission,
+                    emissionFactor: result.emissionFactor
+                };
+            });
+        }
+
+        function calculateSavings(distanceKm, selectedTransport, referenceTransport) {
+            referenceTransport = referenceTransport || 'car';
+            var selectedEmission = distanceKm * CONFIG.getEmissionFactor(selectedTransport);
+            var referenceEmission = distanceKm * CONFIG.getEmissionFactor(referenceTransport);
+            var savedKg = referenceEmission - selectedEmission;
+            var savedPercentage = referenceEmission > 0 ? (savedKg / referenceEmission) * 100 : 0;
+            
+            return {
+                savedKg: Math.max(0, savedKg),
+                savedPercentage: Math.max(0, savedPercentage),
+                referenceTransport: referenceTransport,
+                referenceEmission: referenceEmission
+            };
+        }
+
+        function calculateCarbonCredit(emissionKg) {
+            var emissionTons = emissionKg / 1000;
+            var creditCost = emissionTons * CONFIG.CARBON_CREDIT.pricePerTon;
+            var treesNeeded = emissionTons * CONFIG.CARBON_CREDIT.treesPerTon;
+            
+            return {
+                emissionTons: emissionTons,
+                creditCost: creditCost,
+                treesNeeded: Math.ceil(treesNeeded)
+            };
+        }
+
+        function formatCalculationResult(distanceKm, transportType, origin, destination) {
+            origin = origin || '';
+            destination = destination || '';
+            
+            var mainResult = calculateEmission(distanceKm, transportType);
+            if (!mainResult.success) return mainResult;
+            
+            var savings = calculateSavings(distanceKm, transportType);
+            var carbonCredit = calculateCarbonCredit(mainResult.totalEmission);
+            var comparison = calculateAllTransportEmissions(distanceKm);
+            
+            return {
+                success: true,
+                route: { origin: origin, destination: destination, distance: distanceKm },
+                emission: { total: mainResult.totalEmission, factor: mainResult.emissionFactor, transport: mainResult.transportInfo },
+                savings: savings,
+                carbonCredit: carbonCredit,
+                comparison: comparison,
+                ecoRating: mainResult.ecoRating
+            };
+        }
+
+        /* ============================================================
+           UI - Manipulacao de Interface
+           ============================================================ */
+        var UI = {
+            formatNumber: function(number, decimals) {
+                decimals = decimals !== undefined ? decimals : 2;
+                return number.toLocaleString('pt-BR', {
+                    minimumFractionDigits: decimals,
+                    maximumFractionDigits: decimals
+                });
+            },
+            
+            formatCurrency: function(value) {
+                return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+            },
+            
+            showElement: function(elementId) {
+                var element = document.getElementById(elementId);
+                if (element) element.classList.remove('hidden');
+            },
+            
+            hideElement: function(elementId) {
+                var element = document.getElementById(elementId);
+                if (element) element.classList.add('hidden');
+            },
+            
+            scrollToElement: function(elementId) {
+                var element = document.getElementById(elementId);
+                if (element) element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            },
+            
+            renderResults: function(result) {
+                var container = document.getElementById('results-content');
+                var self = this;
+                
+                if (!result.success) {
+                    container.innerHTML = '<div class="result-card error"><p>[X] ' + result.error + '</p></div>';
+                    this.showElement('results');
+                    return;
+                }
+                
+                var html = 
+                    '<div class="result-card main-result">' +
+                        '<div class="result-header">' +
+                            '<span class="result-icon">' + result.emission.transport.icon + '</span>' +
+                            '<h3>Emissao de CO2</h3>' +
+                        '</div>' +
+                        '<div class="result-body">' +
+                            '<span class="result-value">' + this.formatNumber(result.emission.total) + '</span>' +
+                            '<span class="result-unit">kg CO2</span>' +
+                        '</div>' +
+                        '<div class="result-footer">' +
+                            '<span class="eco-badge ' + result.ecoRating.color + '">' + result.ecoRating.label + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                    
+                    '<div class="result-card">' +
+                        '<h4>Informacoes da Viagem</h4>' +
+                        '<ul class="info-list">' +
+                            (result.route.origin ? '<li><strong>Origem:</strong> ' + result.route.origin + '</li>' : '') +
+                            (result.route.destination ? '<li><strong>Destino:</strong> ' + result.route.destination + '</li>' : '') +
+                            '<li><strong>Distancia:</strong> ' + this.formatNumber(result.route.distance, 0) + ' km</li>' +
+                            '<li><strong>Transporte:</strong> ' + result.emission.transport.label + '</li>' +
+                        '</ul>' +
+                    '</div>';
+                
+                if (result.savings.savedKg > 0) {
+                    html += 
+                        '<div class="result-card savings-card">' +
+                            '<h4>Economia vs. Carro</h4>' +
+                            '<p class="savings-value">-' + this.formatNumber(result.savings.savedKg) + ' kg CO2 ' +
+                            '<span class="savings-percentage">(' + this.formatNumber(result.savings.savedPercentage, 0) + '% menos)</span></p>' +
+                        '</div>';
+                }
+                
+                html += '<div class="result-card"><h4>Comparacao de Emissoes</h4>' + this.renderComparisonGrid(result.comparison) + '</div>';
+                
+                if (result.carbonCredit.emissionTons > 0) {
+                    html += 
+                        '<div class="result-card">' +
+                            '<h4>Para Compensar</h4>' +
+                            '<div class="credit-info">' +
+                                '<p><strong>' + result.carbonCredit.treesNeeded + '</strong> arvores/ano</p>' +
+                                '<p>ou <strong>' + this.formatCurrency(result.carbonCredit.creditCost) + '</strong> em creditos de carbono</p>' +
+                            '</div>' +
+                        '</div>';
+                }
+                
+                container.innerHTML = html;
+                this.showElement('results');
+                this.scrollToElement('results');
+            },
+            
+            renderComparisonGrid: function(comparison) {
+                var self = this;
+                var maxEmission = Math.max.apply(null, comparison.map(function(c) { return c.emission; }));
+                
+                var html = '<div class="comparison-grid">';
+                comparison.forEach(function(item) {
+                    var percentage = maxEmission > 0 ? (item.emission / maxEmission) * 100 : 0;
+                    var barColor = item.emission === 0 ? 'var(--success)' : 
+                                   item.emission < maxEmission * 0.5 ? 'var(--warning)' : 'var(--danger)';
+                    
+                    html += 
+                        '<div class="comparison-item">' +
+                            '<div class="comparison-info">' +
+                                '<span class="comparison-icon">' + item.info.label + '</span>' +
+                            '</div>' +
+                            '<div class="comparison-bar">' +
+                                '<div class="bar-fill" style="width: ' + percentage + '%; background: ' + barColor + '"></div>' +
+                            '</div>' +
+                            '<span class="comparison-value">' + self.formatNumber(item.emission) + ' kg</span>' +
+                        '</div>';
+                });
+                html += '</div>';
+                return html;
+            },
+            
+            showLoading: function(isLoading) {
+                var button = document.getElementById('btn-calculate');
+                if (isLoading) {
+                    button.disabled = true;
+                    button.innerHTML = '<span class="spinner"></span> Calculando...';
+                } else {
+                    button.disabled = false;
+                    button.innerHTML = 'Calcular Emissao';
+                }
+            },
+            
+            updateDistanceHelper: function(message, type) {
+                type = type || 'info';
+                var helper = document.getElementById('distance-helper');
+                if (helper) {
+                    helper.textContent = message;
+                    helper.className = 'helper-text ' + type;
+                }
+            }
+        };
+
+        /* ============================================================
+           APP - Inicializacao
+           ============================================================ */
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Calculadora de CO2 inicializada');
+            
+            // Populate datalist
+            function populateDatalist() {
+                var datalist = document.getElementById('cities-list');
+                var cities = RoutesDB.getAllCities();
+                datalist.innerHTML = '';
+                cities.forEach(function(city) {
+                    var option = document.createElement('option');
+                    option.value = city;
+                    datalist.appendChild(option);
+                });
+                console.log(cities.length + ' cidades carregadas');
+            }
+            populateDatalist();
+            
+            // Elements
+            var originInput = document.getElementById('origin');
+            var destinationInput = document.getElementById('destination');
+            var distanceInput = document.getElementById('distance');
+            var manualCheckbox = document.getElementById('manual-distance');
+            var transportGrid = document.getElementById('transport-grid');
+            var selectedTransportInput = document.getElementById('selected-transport');
+            var form = document.getElementById('calculator-form');
+            
+            // Auto-fill distance
+            function tryAutoFillDistance() {
+                if (manualCheckbox.checked) return;
+                
+                var origin = originInput.value.trim();
+                var destination = destinationInput.value.trim();
+                
+                if (origin && destination) {
+                    var distance = RoutesDB.findDistance(origin, destination);
+                    if (distance !== null) {
+                        distanceInput.value = distance;
+                        UI.updateDistanceHelper('Distancia encontrada: ' + distance + ' km', 'success');
+                    } else {
+                        distanceInput.value = '';
+                        UI.updateDistanceHelper('Rota nao encontrada. Insira manualmente.', 'warning');
+                    }
+                }
+            }
+            
+            originInput.addEventListener('change', tryAutoFillDistance);
+            destinationInput.addEventListener('change', tryAutoFillDistance);
+            
+            // Manual checkbox
+            manualCheckbox.addEventListener('change', function() {
+                if (this.checked) {
+                    distanceInput.removeAttribute('readonly');
+                    distanceInput.value = '';
+                    distanceInput.focus();
+                    UI.updateDistanceHelper('Digite a distancia manualmente', 'info');
+                } else {
+                    distanceInput.setAttribute('readonly', true);
+                    tryAutoFillDistance();
+                }
+            });
+            distanceInput.setAttribute('readonly', true);
+            
+            // Transport selection
+            transportGrid.addEventListener('click', function(e) {
+                var card = e.target.closest('.transport-card');
+                if (card) {
+                    document.querySelectorAll('.transport-card').forEach(function(c) {
+                        c.classList.remove('selected');
+                    });
+                    card.classList.add('selected');
+                    selectedTransportInput.value = card.dataset.transport;
+                    console.log('Transporte: ' + card.dataset.transport);
+                }
+            });
+            
+            // Form submit
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                var origin = originInput.value.trim();
+                var destination = destinationInput.value.trim();
+                var distance = parseFloat(distanceInput.value);
+                var transport = selectedTransportInput.value;
+                
+                if (isNaN(distance) || distance <= 0) {
+                    alert('Informe uma distancia valida.');
+                    distanceInput.focus();
+                    return;
+                }
+                
+                if (!transport) {
+                    alert('Selecione um meio de transporte.');
+                    return;
+                }
+                
+                UI.showLoading(true);
+                
+                setTimeout(function() {
+                    var result = formatCalculationResult(distance, transport, origin, destination);
+                    UI.renderResults(result);
+                    UI.showLoading(false);
+                    console.log('Resultado:', result);
+                }, 300);
+            });
+            
+            UI.hideElement('results');
+            console.log('Event listeners configurados');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+/**
+ * ROUTES DATA - Base de Dados de Rotas Brasileiras
+ * Global object containing route data and helper methods
+ */
+
+const RoutesDB = {
+    
+    /**
+     * Array of route objects containing origin, destination, and distance in kilometers
+     */
+    routes: [
+        
+        // Major Capital Connections
+        { origin: "Sao Paulo, SP", destination: "Rio de Janeiro, RJ", distanceKm: 430 },
+        { origin: "Sao Paulo, SP", destination: "Brasilia, DF", distanceKm: 1015 },
+        { origin: "Sao Paulo, SP", destination: "Belo Horizonte, MG", distanceKm: 586 },
+        { origin: "Sao Paulo, SP", destination: "Curitiba, PR", distanceKm: 408 },
+        { origin: "Sao Paulo, SP", destination: "Porto Alegre, RS", distanceKm: 1109 },
+        { origin: "Sao Paulo, SP", destination: "Salvador, BA", distanceKm: 1962 },
+        { origin: "Sao Paulo, SP", destination: "Recife, PE", distanceKm: 2660 },
+        { origin: "Sao Paulo, SP", destination: "Fortaleza, CE", distanceKm: 3127 },
+        { origin: "Sao Paulo, SP", destination: "Manaus, AM", distanceKm: 3971 },
+        
+        // Rio de Janeiro connections
+        { origin: "Rio de Janeiro, RJ", destination: "Brasilia, DF", distanceKm: 1148 },
+        { origin: "Rio de Janeiro, RJ", destination: "Belo Horizonte, MG", distanceKm: 434 },
+        { origin: "Rio de Janeiro, RJ", destination: "Salvador, BA", distanceKm: 1649 },
+        { origin: "Rio de Janeiro, RJ", destination: "Vitoria, ES", distanceKm: 521 },
+        
+        // Brasilia connections
+        { origin: "Brasilia, DF", destination: "Goiania, GO", distanceKm: 209 },
+        { origin: "Brasilia, DF", destination: "Belo Horizonte, MG", distanceKm: 716 },
+        { origin: "Brasilia, DF", destination: "Salvador, BA", distanceKm: 1446 },
+        
+        // Other capital connections
+        { origin: "Curitiba, PR", destination: "Florianopolis, SC", distanceKm: 300 },
+        { origin: "Curitiba, PR", destination: "Porto Alegre, RS", distanceKm: 711 },
+        { origin: "Porto Alegre, RS", destination: "Florianopolis, SC", distanceKm: 476 },
+        { origin: "Salvador, BA", destination: "Recife, PE", distanceKm: 839 },
+        { origin: "Recife, PE", destination: "Fortaleza, CE", distanceKm: 800 },
+        { origin: "Fortaleza, CE", destination: "Natal, RN", distanceKm: 537 },
+        { origin: "Belo Horizonte, MG", destination: "Vitoria, ES", distanceKm: 524 },
+        
+        // Regional Routes - Sao Paulo State
+        { origin: "Sao Paulo, SP", destination: "Campinas, SP", distanceKm: 99 },
+        { origin: "Sao Paulo, SP", destination: "Santos, SP", distanceKm: 72 },
+        { origin: "Sao Paulo, SP", destination: "Sorocaba, SP", distanceKm: 87 },
+        { origin: "Sao Paulo, SP", destination: "Ribeirao Preto, SP", distanceKm: 313 },
+        { origin: "Sao Paulo, SP", destination: "Sao Jose dos Campos, SP", distanceKm: 84 },
+        { origin: "Campinas, SP", destination: "Ribeirao Preto, SP", distanceKm: 233 },
+        
+        // Regional Routes - Rio de Janeiro State
+        { origin: "Rio de Janeiro, RJ", destination: "Niteroi, RJ", distanceKm: 13 },
+        { origin: "Rio de Janeiro, RJ", destination: "Petropolis, RJ", distanceKm: 68 },
+        { origin: "Rio de Janeiro, RJ", destination: "Cabo Frio, RJ", distanceKm: 165 },
+        { origin: "Rio de Janeiro, RJ", destination: "Angra dos Reis, RJ", distanceKm: 166 },
+        
+        // Regional Routes - Minas Gerais State
+        { origin: "Belo Horizonte, MG", destination: "Ouro Preto, MG", distanceKm: 98 },
+        { origin: "Belo Horizonte, MG", destination: "Uberlandia, MG", distanceKm: 556 },
+        { origin: "Belo Horizonte, MG", destination: "Juiz de Fora, MG", distanceKm: 272 }
+    ],
+
+    /**
+     * Get all unique city names from routes
+     * @returns {Array<string>} Sorted array of unique city names
+     */
+    getAllCities: function() {
+        var citiesSet = new Set();
+        
+        this.routes.forEach(function(route) {
+            citiesSet.add(route.origin);
+            citiesSet.add(route.destination);
+        });
+        
+        return Array.from(citiesSet).sort();
+    },
+
+    /**
+     * Find the distance between two cities
+     * @param {string} origin - Origin city name
+     * @param {string} destination - Destination city name
+     * @returns {number|null} Distance in kilometers if route found, null otherwise
+     */
+    findDistance: function(origin, destination) {
+        var normalizedOrigin = origin.trim().toLowerCase();
+        var normalizedDestination = destination.trim().toLowerCase();
+        
+        var route = this.routes.find(function(r) {
+            var routeOrigin = r.origin.toLowerCase();
+            var routeDestination = r.destination.toLowerCase();
+            
+            return (
+                (routeOrigin === normalizedOrigin && routeDestination === normalizedDestination) ||
+                (routeOrigin === normalizedDestination && routeDestination === normalizedOrigin)
+            );
+        });
+        
+        return route ? route.distanceKm : null;
+    }
+};

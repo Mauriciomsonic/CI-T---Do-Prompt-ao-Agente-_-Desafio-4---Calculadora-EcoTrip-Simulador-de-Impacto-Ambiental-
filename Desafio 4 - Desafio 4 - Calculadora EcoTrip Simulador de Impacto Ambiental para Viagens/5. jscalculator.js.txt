@@ -1,0 +1,136 @@
+
+ * CALCULATOR - Logica de Calculos de Emissao
+ * Calculation logic for the CO2 emission calculator
+ */
+
+/**
+ * Calculate CO2 emission for a trip
+ * @param {number} distanceKm - Distance in kilometers
+ * @param {string} transportType - Type of transport
+ * @returns {Object} Calculation result with emission and metadata
+ */
+function calculateEmission(distanceKm, transportType) {
+    if (distanceKm <= 0) {
+        return {
+            success: false,
+            error: "Distancia deve ser maior que zero"
+        };
+    }
+    
+    var emissionFactor = CONFIG.getEmissionFactor(transportType);
+    var totalEmission = distanceKm * emissionFactor;
+    var transportInfo = CONFIG.getTransportInfo(transportType);
+    var ecoRating = CONFIG.getEcoRating(totalEmission, distanceKm);
+    
+    return {
+        success: true,
+        distance: distanceKm,
+        transport: transportType,
+        transportInfo: transportInfo,
+        emissionFactor: emissionFactor,
+        totalEmission: totalEmission,
+        ecoRating: ecoRating
+    };
+}
+
+/**
+ * Calculate emissions for all transport types for comparison
+ * @param {number} distanceKm - Distance in kilometers
+ * @returns {Array<Object>} Array of emission calculations for each transport
+ */
+function calculateAllTransportEmissions(distanceKm) {
+    var transports = ['bicycle', 'car', 'bus', 'truck'];
+    
+    return transports.map(function(transport) {
+        var result = calculateEmission(distanceKm, transport);
+        return {
+            transport: transport,
+            info: CONFIG.getTransportInfo(transport),
+            emission: result.totalEmission,
+            emissionFactor: result.emissionFactor
+        };
+    });
+}
+
+/**
+ * Calculate savings compared to a reference transport
+ * @param {number} distanceKm - Distance in kilometers
+ * @param {string} selectedTransport - Selected transport type
+ * @param {string} referenceTransport - Reference transport for comparison
+ * @returns {Object} Savings calculation result
+ */
+function calculateSavings(distanceKm, selectedTransport, referenceTransport) {
+    referenceTransport = referenceTransport || 'car';
+    
+    var selectedEmission = distanceKm * CONFIG.getEmissionFactor(selectedTransport);
+    var referenceEmission = distanceKm * CONFIG.getEmissionFactor(referenceTransport);
+    var savedKg = referenceEmission - selectedEmission;
+    var savedPercentage = referenceEmission > 0 
+        ? (savedKg / referenceEmission) * 100 
+        : 0;
+    
+    return {
+        savedKg: Math.max(0, savedKg),
+        savedPercentage: Math.max(0, savedPercentage),
+        referenceTransport: referenceTransport,
+        referenceEmission: referenceEmission
+    };
+}
+
+/**
+ * Calculate carbon credit cost and tree equivalent
+ * @param {number} emissionKg - Emission in kilograms of CO2
+ * @returns {Object} Carbon credit calculation
+ */
+function calculateCarbonCredit(emissionKg) {
+    var emissionTons = emissionKg / 1000;
+    var creditCost = emissionTons * CONFIG.CARBON_CREDIT.pricePerTon;
+    var treesNeeded = emissionTons * CONFIG.CARBON_CREDIT.treesPerTon;
+    
+    return {
+        emissionTons: emissionTons,
+        creditCost: creditCost,
+        treesNeeded: Math.ceil(treesNeeded)
+    };
+}
+
+/**
+ * Format the complete calculation result for display
+ * @param {number} distanceKm - Distance in kilometers
+ * @param {string} transportType - Type of transport
+ * @param {string} origin - Origin city
+ * @param {string} destination - Destination city
+ * @returns {Object} Complete formatted result
+ */
+function formatCalculationResult(distanceKm, transportType, origin, destination) {
+    origin = origin || '';
+    destination = destination || '';
+    
+    var mainResult = calculateEmission(distanceKm, transportType);
+    
+    if (!mainResult.success) {
+        return mainResult;
+    }
+    
+    var savings = calculateSavings(distanceKm, transportType);
+    var carbonCredit = calculateCarbonCredit(mainResult.totalEmission);
+    var comparison = calculateAllTransportEmissions(distanceKm);
+    
+    return {
+        success: true,
+        route: {
+            origin: origin,
+            destination: destination,
+            distance: distanceKm
+        },
+        emission: {
+            total: mainResult.totalEmission,
+            factor: mainResult.emissionFactor,
+            transport: mainResult.transportInfo
+        },
+        savings: savings,
+        carbonCredit: carbonCredit,
+        comparison: comparison,
+        ecoRating: mainResult.ecoRating
+    };
+}

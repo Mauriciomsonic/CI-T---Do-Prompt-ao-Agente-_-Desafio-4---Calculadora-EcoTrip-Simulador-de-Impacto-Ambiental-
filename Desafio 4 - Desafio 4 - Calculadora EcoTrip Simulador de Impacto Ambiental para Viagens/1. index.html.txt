@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Emissao de CO2</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <main class="calculator-container">
+        
+        <header class="calculator-header">
+            <h1>Calculadora de Emissao de CO<sub>2</sub></h1>
+            <p class="subtitle">
+                Calcule as emissoes de CO2 das suas viagens e contribua para um planeta mais sustentavel
+            </p>
+        </header>
+
+        <form id="calculator-form" class="calculator-form">
+            
+            <div class="form-group">
+                <label for="origin">Origem</label>
+                <input 
+                    type="text" 
+                    id="origin" 
+                    name="origin"
+                    placeholder="Digite a cidade de origem"
+                    list="cities-list"
+                    autocomplete="off"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="destination">Destino</label>
+                <input 
+                    type="text" 
+                    id="destination" 
+                    name="destination"
+                    placeholder="Digite a cidade de destino"
+                    list="cities-list"
+                    autocomplete="off"
+                    required
+                >
+            </div>
+
+            <datalist id="cities-list"></datalist>
+
+            <div class="form-group">
+                <label for="distance">Distancia (km)</label>
+                <input 
+                    type="number" 
+                    id="distance" 
+                    name="distance"
+                    placeholder="0"
+                    min="0"
+                    step="1"
+                    required
+                >
+                <span class="helper-text" id="distance-helper">
+                    A distancia sera preenchida automaticamente
+                </span>
+            </div>
+
+            <div class="form-group checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="manual-distance" name="manual-distance">
+                    <span class="checkmark"></span>
+                    Inserir distancia manualmente
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label>Meio de Transporte</label>
+                <div class="transport-grid" id="transport-grid">
+                    
+                    <div class="transport-card" data-transport="bicycle">
+                        <span class="transport-icon">Bicicleta</span>
+                        <span class="transport-label">0 kg/km</span>
+                    </div>
+                    
+                    <div class="transport-card" data-transport="car">
+                        <span class="transport-icon">Carro</span>
+                        <span class="transport-label">0.21 kg/km</span>
+                    </div>
+                    
+                    <div class="transport-card" data-transport="bus">
+                        <span class="transport-icon">Onibus</span>
+                        <span class="transport-label">0.089 kg/km</span>
+                    </div>
+                    
+                    <div class="transport-card" data-transport="truck">
+                        <span class="transport-icon">Caminhao</span>
+                        <span class="transport-label">0.249 kg/km</span>
+                    </div>
+                    
+                </div>
+            </div>
+
+            <input type="hidden" id="selected-transport" name="transport" value="">
+
+            <button type="submit" class="btn-calculate" id="btn-calculate">
+                Calcular Emissao
+            </button>
+            
+        </form>
+
+        <section id="results" class="results-section hidden">
+            <div id="results-content"></div>
+        </section>
+
+        <footer class="calculator-footer">
+            <p>
+                Desenvolvido para a DIO | Projeto GitHub Copilot
+            </p>
+        </footer>
+        
+    </main>
+
+    <script src="js/routes-data.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/calculator.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+    
+</body>
+</html>

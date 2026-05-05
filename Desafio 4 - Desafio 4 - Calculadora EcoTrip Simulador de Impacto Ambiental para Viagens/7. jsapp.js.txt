@@ -1,0 +1,148 @@
+/**
+ * APP - Inicializacao e Event Handlers
+ * Main application initialization and event handlers
+ */
+
+document.addEventListener('DOMContentLoaded', function() {
+    
+    console.log('Calculadora de CO2 inicializada');
+    
+    // ============================================================
+    // 1. POPULATE CITY AUTOCOMPLETE
+    // ============================================================
+    
+    function populateDatalist() {
+        var datalist = document.getElementById('cities-list');
+        var cities = RoutesDB.getAllCities();
+        
+        datalist.innerHTML = '';
+        
+        cities.forEach(function(city) {
+            var option = document.createElement('option');
+            option.value = city;
+            datalist.appendChild(option);
+        });
+        
+        console.log(cities.length + ' cidades carregadas no autocomplete');
+    }
+    
+    populateDatalist();
+    
+    // ============================================================
+    // 2. SETUP AUTO-DISTANCE FEATURE
+    // ============================================================
+    
+    var originInput = document.getElementById('origin');
+    var destinationInput = document.getElementById('destination');
+    var distanceInput = document.getElementById('distance');
+    var manualCheckbox = document.getElementById('manual-distance');
+    
+    function tryAutoFillDistance() {
+        if (manualCheckbox.checked) {
+            return;
+        }
+        
+        var origin = originInput.value.trim();
+        var destination = destinationInput.value.trim();
+        
+        if (origin && destination) {
+            var distance = RoutesDB.findDistance(origin, destination);
+            
+            if (distance !== null) {
+                distanceInput.value = distance;
+                UI.updateDistanceHelper('Distancia encontrada: ' + distance + ' km', 'success');
+            } else {
+                distanceInput.value = '';
+                UI.updateDistanceHelper('Rota nao encontrada. Insira a distancia manualmente.', 'warning');
+            }
+        }
+    }
+    
+    originInput.addEventListener('change', tryAutoFillDistance);
+    destinationInput.addEventListener('change', tryAutoFillDistance);
+    
+    // ============================================================
+    // 3. MANUAL DISTANCE CHECKBOX HANDLER
+    // ============================================================
+    
+    manualCheckbox.addEventListener('change', function() {
+        if (this.checked) {
+            distanceInput.removeAttribute('readonly');
+            distanceInput.value = '';
+            distanceInput.focus();
+            UI.updateDistanceHelper('Digite a distancia manualmente', 'info');
+        } else {
+            distanceInput.setAttribute('readonly', true);
+            tryAutoFillDistance();
+        }
+    });
+    
+    distanceInput.setAttribute('readonly', true);
+    
+    // ============================================================
+    // 4. TRANSPORT CARD SELECTION
+    // ============================================================
+    
+    var transportGrid = document.getElementById('transport-grid');
+    var selectedTransportInput = document.getElementById('selected-transport');
+    
+    transportGrid.addEventListener('click', function(e) {
+        var card = e.target.closest('.transport-card');
+        
+        if (card) {
+            document.querySelectorAll('.transport-card').forEach(function(c) {
+                c.classList.remove('selected');
+            });
+            
+            card.classList.add('selected');
+            
+            var transport = card.dataset.transport;
+            selectedTransportInput.value = transport;
+            
+            console.log('Transporte selecionado: ' + transport);
+        }
+    });
+    
+    // ============================================================
+    // 5. FORM SUBMIT HANDLER
+    // ============================================================
+    
+    var form = document.getElementById('calculator-form');
+    
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        var origin = originInput.value.trim();
+        var destination = destinationInput.value.trim();
+        var distance = parseFloat(distanceInput.value);
+        var transport = selectedTransportInput.value;
+        
+        if (isNaN(distance) || distance <= 0) {
+            alert('Por favor, informe uma distancia valida.');
+            distanceInput.focus();
+            return;
+        }
+        
+        if (!transport) {
+            alert('Por favor, selecione um meio de transporte.');
+            return;
+        }
+        
+        UI.showLoading(true);
+        
+        setTimeout(function() {
+            var result = formatCalculationResult(distance, transport, origin, destination);
+            UI.renderResults(result);
+            UI.showLoading(false);
+            console.log('Resultado do calculo:', result);
+        }, 300);
+    });
+    
+    // ============================================================
+    // 6. INITIAL SETUP
+    // ============================================================
+    
+    UI.hideElement('results');
+    
+    console.log('Todos os event listeners configurados');
+});

@@ -1,0 +1,9 @@
+| Arquivo | Alteracoes Realizadas |
+| --- | --- |
+| index.html | Removidos emojis do titulo, header, footer e cards de transporte |
+| style.css | Checkmark alterado de simbolo para 'V' |
+| routes-data.js | Removidos acentos dos nomes de cidades |
+| config.js | Emojis substituidos por icones textuais [B], [C], [O], [T] |
+| calculator.js | Removidos acentos das mensagens |
+| ui.js | Emojis substituidos por texto, acentos removidos |
+| app.js | Logs sem emojis, mensagens sem acentos |

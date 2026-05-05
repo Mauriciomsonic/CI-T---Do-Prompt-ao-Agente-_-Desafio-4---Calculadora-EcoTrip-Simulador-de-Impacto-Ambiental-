@@ -1,0 +1,94 @@
+/**
+ * CONFIG - Configuracoes e Constantes da Calculadora
+ * Global CONFIG object containing all configuration
+ */
+
+var CONFIG = {
+    
+    /**
+     * EMISSION_FACTORS - CO2 emission per km for each transport mode
+     * Values are in kg CO2 per kilometer traveled
+     */
+    EMISSION_FACTORS: {
+        bicycle: 0,
+        car: 0.21,
+        bus: 0.089,
+        truck: 0.249
+    },
+    
+    /**
+     * TRANSPORT_MODES - Metadata for each transport type
+     */
+    TRANSPORT_MODES: {
+        bicycle: {
+            label: "Bicicleta",
+            icon: "[B]",
+            color: "#10B981"
+        },
+        car: {
+            label: "Carro",
+            icon: "[C]",
+            color: "#F59E0B"
+        },
+        bus: {
+            label: "Onibus",
+            icon: "[O]",
+            color: "#3B82F6"
+        },
+        truck: {
+            label: "Caminhao",
+            icon: "[T]",
+            color: "#EF4444"
+        }
+    },
+    
+    /**
+     * CARBON_CREDIT - Constants for credit calculation
+     */
+    CARBON_CREDIT: {
+        pricePerTon: 150,
+        treesPerTon: 7
+    },
+    
+    /**
+     * Get emission factor for a specific transport type
+     * @param {string} transport - Transport type key
+     * @returns {number} Emission factor in kg CO2/km
+     */
+    getEmissionFactor: function(transport) {
+        return this.EMISSION_FACTORS[transport] || 0;
+    },
+    
+    /**
+     * Get transport metadata
+     * @param {string} transport - Transport type key
+     * @returns {Object} Transport metadata object
+     */
+    getTransportInfo: function(transport) {
+        return this.TRANSPORT_MODES[transport] || {
+            label: "Desconhecido",
+            icon: "[?]",
+            color: "#6B7280"
+        };
+    },
+    
+    /**
+     * Get eco rating based on emission level
+     * @param {number} emission - Total emission in kg CO2
+     * @param {number} distance - Distance in km
+     * @returns {Object} Rating object with level, label, and color
+     */
+    getEcoRating: function(emission, distance) {
+        var emissionPerKm = distance > 0 ? emission / distance : 0;
+        
+        if (emissionPerKm === 0) {
+            return { level: 'excellent', label: 'Excelente! Zero emissao', color: 'green' };
+        } else if (emissionPerKm < 0.1) {
+            return { level: 'good', label: 'Boa escolha!', color: 'green' };
+        } else if (emissionPerKm < 0.2) {
+            return { level: 'moderate', label: 'Emissao moderada', color: 'yellow' };
+        } else {
+            return { level: 'high', label: 'Alta emissao', color: 'red' };
+        }
+    }
+};
